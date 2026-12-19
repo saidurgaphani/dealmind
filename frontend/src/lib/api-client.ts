@@ -23,10 +23,15 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+  token?: string | null,
+): Promise<T> {
   let response: Response;
   const headers = new Headers(init?.headers);
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   try {
     response = await fetch(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
       ...init,

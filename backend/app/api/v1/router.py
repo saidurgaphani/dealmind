@@ -6,10 +6,22 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.api.v1.crm import router as crm_router
+from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.intelligence import router as intelligence_router
+from app.api.v1.interactions import router as interactions_router
+from app.api.v1.memory import router as memory_router
+from app.api.v1.outcomes import router as outcomes_router
 from app.core.config import get_settings
 from app.core.errors import error_response
 
 router = APIRouter()
+router.include_router(crm_router)
+router.include_router(dashboard_router)
+router.include_router(interactions_router)
+router.include_router(intelligence_router)
+router.include_router(memory_router)
+router.include_router(outcomes_router)
 logger = logging.getLogger("dealmind.health")
 
 
@@ -40,9 +52,10 @@ async def database_health(request: Request) -> dict[str, str]:
             code="database_unavailable",
             message="Database health check timed out",
         )
-    except SQLAlchemyError:
-        logger.exception(
-            "health.database_unavailable", extra={"request_id": request.state.request_id}
+    except SQLAlchemyError as exc:
+        logger.warning(
+            "health.database_unavailable",
+            extra={"request_id": request.state.request_id, "error_type": type(exc).__name__},
         )
         return error_response(
             request,

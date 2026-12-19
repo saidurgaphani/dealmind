@@ -202,3 +202,18 @@ Use a fictional account, `Acme Technologies`, and one deal.
 **Can ship if time permits:** Hindsight Reflect, manager overview, PDF export, advanced filters.
 
 **Out of scope:** integrations, autonomous email, call recording, forecasting models, complex multi-agent framework, mobile app.
+
+## 13. Phase 6 audit status
+
+The repository implements the MVP flows and has automated API tests using a temporary SQLite database and isolated Clerk/Groq/Hindsight test doubles. This verifies request handling, tenant scoping, validation, retries, and UI build behavior; it does not verify live Clerk, Neon, Groq, Hindsight, or a production browser workflow. Opt-in live Groq/Hindsight checks are in `backend/app/tests/test_live_providers.py`; the frontend Playwright suite currently checks the responsive landing-page entry point only.
+
+Current release blockers before onboarding real customer data:
+
+- Provision and verify production Neon, Clerk, Groq, Hindsight, Vercel, and Render resources using `docs/DEPLOYMENT.md`; no cloud deployment has been performed from this repository.
+- Run the live provider checks and an authenticated end-to-end workflow with dedicated test accounts. The live provider checks are skipped unless explicitly enabled.
+- Add production-grade rate limits for file ingestion and LLM/Hindsight endpoints. The API currently has no shared rate-limiting service.
+- Add malware scanning for uploaded files and a formal retention/backup/deletion policy, including account and organization offboarding. Deal/customer deletion now removes the associated Hindsight banks and private upload files, but no account-level offboarding workflow exists.
+- Replace single-instance Render disk storage before horizontal scaling. Current local private file storage requires the configured persistent disk.
+- Validate operation, privacy, recovery, cost, and latency with production-sized data and provider accounts.
+
+Do not treat these release blockers as completed acceptance criteria. The Acme script is in `docs/HACKATHON_DEMO.md` and must be run against configured live services before claiming a live Hindsight demonstration.

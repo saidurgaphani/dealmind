@@ -110,6 +110,8 @@ Use `retain` after user approval of extracted insights. Use `recall` for targete
 
 A per-deal bank simplifies isolation and relevance for the MVP but can increase bank-management overhead. Before production, validate Hindsight bank quotas, pricing, deletion behavior, and organization-scoped API key strategy. If a shared bank is chosen later, enforce strict tenant/deal metadata filtering and test isolation thoroughly.
 
+The current implementation keeps direct Recall restricted to the active deal's bank. Outcome pattern counts are computed from other closed deals in the same PostgreSQL organization and contain only category/count aggregates; they never trigger cross-deal Hindsight Recall. Deal and customer deletion calls Hindsight's bank deletion operation before committing the database deletion, and deletes source files from private local storage after commit. If Hindsight deletion fails, PostgreSQL records remain. A retry treats provider 404 as an already deleted bank. Account/organization offboarding and full retention automation remain release work.
+
 ## 7. Reliability and idempotency
 
 - Create the interaction in PostgreSQL before external AI calls.
@@ -160,3 +162,11 @@ Include request ID, organization ID, deal ID, interaction ID, provider, latency,
 - CI: GitHub Actions for lint, typecheck, tests and migration checks.
 
 Use separate development and production credentials/resources. Do not commit `.env` files.
+
+The repository now includes `render.yaml` for a single Render API instance, persistent private upload disk, health check, and paid-plan pre-deploy migration. Vercel is configured as a separate project rooted at `frontend/`; Neon, Clerk, Groq, and Hindsight secrets are entered in host dashboards. The config is a deployment template only. It has not been imported into cloud accounts or live-verified. Persistent Render disks bind a service to one instance; migrate uploads to private object storage before horizontal scale.
+
+## 11. Demo comparison and production boundary
+
+The briefing endpoint supports two modes. `memory` loads current CRM data, interactions, approved insights, same-organization outcome aggregates, and only the active deal's Hindsight Recall. `latest_interaction_only` intentionally excludes older interactions, approved insight records, persistent memory, and outcome aggregates, producing a labeled comparison baseline while keeping current CRM fields. The response returns the selected mode and disclosure. Both modes use the same evidence validator. This comparison is a demo aid, not an offline model evaluation.
+
+The production settings validator requires database, Clerk, Groq, Hindsight credentials and HTTPS origins when `ENVIRONMENT=production`; API documentation endpoints are disabled in production. Before customer data is used, add shared rate limits, file malware scanning, backup and account-offboarding procedures, and run the live provider/authenticated workflow checks.

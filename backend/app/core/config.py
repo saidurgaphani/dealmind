@@ -1,6 +1,7 @@
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,10 +15,39 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     clerk_secret_key: SecretStr | None = None
     clerk_jwks_url: str | None = None
+    clerk_issuer: str | None = None
+    clerk_authorized_parties: str = "http://localhost:3000"
     groq_api_key: SecretStr | None = None
     groq_model: str | None = None
+    private_upload_dir: Path = Path("private_uploads")
+    max_upload_bytes: int = 10 * 1024 * 1024
     hindsight_api_key: SecretStr | None = None
-    hindsight_base_url: str | None = None
+    hindsight_base_url: str | None = "https://api.hindsight.ai"
+
+    @model_validator(mode="after")
+    def require_production_integrations(self):
+        if self.environment.casefold() != "production":
+            return self
+        required = {
+            "DATABASE_URL": self.database_url,
+            "CLERK_SECRET_KEY": self.clerk_secret_key,
+            "CLERK_JWKS_URL": self.clerk_jwks_url,
+            "CLERK_ISSUER": self.clerk_issuer,
+            "GROQ_API_KEY": self.groq_api_key,
+            "HINDSIGHT_API_KEY": self.hindsight_api_key,
+        }
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            raise ValueError(f"Production configuration is missing: {', '.join(missing)}")
+        origins = self.cors_origins
+        authorized_parties = [
+            origin.strip().rstrip("/")
+            for origin in self.clerk_authorized_parties.split(",")
+            if origin.strip()
+        ]
+        if not all(origin.startswith("https://") for origin in [*origins, *authorized_parties]):
+            raise ValueError("Production CORS and authorized parties must use HTTPS origins")
+        return self
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
