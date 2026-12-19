@@ -8,15 +8,16 @@ version = "0.1.0"
 description = "DealMind API and agent orchestration service"
 requires-python = ">=3.11"
 dependencies = [
-  "fastapi[standard]",
+  "fastapi",
+  "uvicorn[standard]",
   "pydantic-settings",
   "sqlalchemy[asyncio]",
   "asyncpg",
   "alembic",
-  "clerk-backend-api",
-  "hindsight-client",
-  "groq",
 ]
+
+[project.optional-dependencies]
+dev = ["httpx", "pytest", "pytest-asyncio", "ruff"]
 
 [tool.ruff]
 line-length = 100
@@ -24,7 +25,12 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["app/tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
