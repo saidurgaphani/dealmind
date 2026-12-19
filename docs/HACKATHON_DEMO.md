@@ -2,6 +2,7 @@
 
 ## Before the demo
 
+- From the landing page, enable **Demo mode** and use **Demo sign up** (a local-only demo profile) or open the interactive demo directly. The browser-only demo works without Clerk or provider keys and labels all simulated extraction/memory/AI actions. It is suitable as an offline click-through, not as evidence of live Groq/Hindsight behavior.
 - Configure development Clerk, Neon/PostgreSQL, Groq structured-output model, and Hindsight Cloud credentials.
 - Start the API and frontend; confirm `/api/v1/health/database` returns 200.
 - Sign in, create/select a demo organization, and open Deals. Use a fresh customer/deal named `Acme Technologies` / `Enterprise Platform Demo` (or delete the previous demo records first; deletion also removes the deal's Hindsight bank).

@@ -205,7 +205,7 @@ Use a fictional account, `Acme Technologies`, and one deal.
 
 ## 13. Phase 6 audit status
 
-The repository implements the MVP flows and has automated API tests using a temporary SQLite database and isolated Clerk/Groq/Hindsight test doubles. This verifies request handling, tenant scoping, validation, retries, and UI build behavior; it does not verify live Clerk, Neon, Groq, Hindsight, or a production browser workflow. Opt-in live Groq/Hindsight checks are in `backend/app/tests/test_live_providers.py`; the frontend Playwright suite currently checks the responsive landing-page entry point only.
+The repository implements MVP API flows with automated tests using a temporary SQLite database and isolated Clerk/Groq/Hindsight test doubles. The frontend includes a browser-only interactive demo mode with simulated CRM, review, memory, briefing, follow-up, and outcome flows. Playwright covers those demo paths and demo login/signup; these tests verify the local simulation, not live Clerk, Neon, Groq, Hindsight, or a production browser workflow. Opt-in live Groq/Hindsight checks are in `backend/app/tests/test_live_providers.py`.
 
 Current release blockers before onboarding real customer data:
 

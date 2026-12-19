@@ -13,6 +13,10 @@ PostgreSQL owns transactional data. The frontend never chooses an organization s
 
 Conversation analysis calls Groq directly when `GROQ_API_KEY` is configured. It uses structured JSON output, validates each insight with Pydantic, and rejects evidence excerpts that do not appear in the source transcript. Insights remain pending until a user approves them. Approval is saved in PostgreSQL before an attempt to retain the approved insight in Hindsight. A missing provider key returns a clear configuration error and preserves the transactional record for retry.
 
+## Interactive browser demo
+
+On the landing page, turn on **Demo mode** and choose **Open interactive demo**, **Demo sign in**, or **Demo sign up**. The demo opens a seeded Acme Technologies workspace and exercises customer/deal management, notes and TXT/MD uploads, review and approval, per-deal demo memory, briefing comparison, objection suggestions, editable follow-up drafts, and outcome capture. Demo profile and workspace data stay in the browser's local storage; **no Clerk, backend, Groq, Neon, Hindsight, or email service is called**. The demo extraction, Retain, Recall, Reflect, briefing, and outcome-memory actions are explicitly simulated and must not be presented as live provider results. Use **Reset** in the demo header to restore the sample workspace. Demo PDF/DOCX parsing is not included; those formats use the connected backend workflow.
+
 ## Requirements
 
 - Node.js 22+ and npm.
@@ -91,7 +95,7 @@ From `backend/`: `pytest`, `ruff check app`, and `ruff format --check app`.
 
 From `frontend/`: `npm run lint`, `npm run format:check`, `npm run typecheck`, and `npm run build`.
 
-Automated backend tests cover CRM CRUD and tenant isolation, JWT signature/issuer/expiry checks, role-gated deletion, note creation, TXT/DOCX uploads, MIME and malformed-document rejection, retries without Groq credentials, extraction/evidence validation, individual approval/rejection, deal-scoped memory, outcome learning scopes, database-backed analytics, Acme recommendations, and draft isolation. Tests use SQLite and provider doubles except for the opt-in live-provider tests. Frontend lint, formatting, type checking, and production build are available from `frontend/`; Playwright covers the responsive public landing page. Authenticated browser workflow tests against live credentials remain outstanding. Alembic migrations can be previewed from `backend/` with `alembic upgrade head --sql`. Live Neon, Clerk, Groq, Hindsight, and cloud deployment require private credentials and are not verified by the local suite.
+Automated backend tests cover CRM CRUD and tenant isolation, JWT signature/issuer/expiry checks, role-gated deletion, note creation, TXT/DOCX uploads, MIME and malformed-document rejection, retries without Groq credentials, extraction/evidence validation, individual approval/rejection, deal-scoped memory, outcome learning scopes, database-backed analytics, Acme recommendations, and draft isolation. Tests use SQLite and provider doubles except for the opt-in live-provider tests. Frontend lint, formatting, type checking, and production build are available from `frontend/`; Playwright exercises the responsive landing page, demo sign-in/sign-up, local CRM workflows, insight approval, demo memory, briefing, follow-up editing, and outcome capture. Authenticated browser workflow tests against live credentials remain outstanding. Alembic migrations can be previewed from `backend/` with `alembic upgrade head --sql`. Live Neon, Clerk, Groq, Hindsight, and cloud deployment require private credentials and are not verified by the local suite.
 
 ## Project documents
 

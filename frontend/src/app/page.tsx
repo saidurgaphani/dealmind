@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LandingActions } from "@/components/landing-actions";
 
 export const instant = false;
 
@@ -12,11 +13,9 @@ export default function Home() {
           </span>
           dealmind
         </Link>
-        <div>
-          <Link href="/sign-in" className="rounded-lg border border-white/15 px-4 py-2 text-sm">
-            Sign in
-          </Link>
-        </div>
+        <Link href="/demo" className="text-sm text-[#d9bd7c] hover:text-white">
+          Open demo
+        </Link>
       </header>
       <section className="mx-auto grid max-w-7xl gap-12 px-6 py-20 md:grid-cols-[1.1fr_.9fr] md:items-center md:py-32">
         <div>
@@ -30,17 +29,7 @@ export default function Home() {
             Keep customer relationships, pipeline, and next steps in one calm workspace built for
             thoughtful selling.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              href="/sign-up"
-              className="rounded-lg bg-[#c6a15b] px-5 py-3 text-sm font-semibold text-[#15130f]"
-            >
-              Create your workspace
-            </Link>
-            <Link href="/sign-in" className="rounded-lg border border-white/15 px-5 py-3 text-sm">
-              Sign in
-            </Link>
-          </div>
+          <LandingActions />
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#111311] p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-white/8 pb-5">
@@ -64,7 +53,8 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-5 text-xs text-[#686960]">
-            Live customer and deal records are available inside your organization workspace.
+            Try the seeded Acme Technologies workspace without an account. Demo changes stay in this
+            browser.
           </p>
         </div>
       </section>
